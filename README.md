@@ -41,7 +41,37 @@
 
 ## 開発状況
 
-実装前です。Issue を小さな PR に分けて進めます。マージと本番公開は実装担当の範囲外です。
+基盤・共通の結果画面・クエスト「退会せよ」まで実装済みです。ほかのクエストはホームで「準備中」と表示されます。Issue を小さな PR に分けて進めます。マージと本番公開は実装担当の範囲外です。
+
+## 開発手順
+
+パッケージマネージャは **pnpm** です（Node.js 20 以上）。
+
+```bash
+pnpm install
+pnpm dev          # http://localhost:3000 で開発サーバーを起動
+pnpm lint         # ESLint
+pnpm typecheck    # 型チェック
+pnpm test         # vitest（クエストの進行・結果データ・画面の通し）
+pnpm build        # 本番ビルド
+pnpm start        # ビルドしたものを起動
+```
+
+### 構成
+
+- `src/app/` ルート（ホーム `/`、クエスト `/quests/[slug]`）
+- `src/lib/` クエストの定義（`quests.ts`）、パターン一覧（`patterns.ts`）、進行（`run.ts`）、結果データ（`result.ts`）、クリア状況の保存（`progress.ts`）
+- `src/components/` クエスト共通の枠（`QuestPlayer`）と結果画面（`ResultView`）
+- `src/quests/<id>/` クエストごとの画面（`flow.ts` に画面とパターンの対応、`messages.ja.ts` に文言）
+- `src/i18n/` 文言の辞書（いまは日本語のみ。英語は同じ形で足す）
+
+### クエストを足すには
+
+1. `src/quests/<id>/flow.ts` に、画面ごとに出会うパターン（`docs/patterns.md` の番号）を書く。
+2. `src/quests/<id>/messages.ja.ts` と `src/i18n/ja.ts` に文言を足す。新しいパターンは `src/lib/patterns.ts` と `messages.patterns` にも足す。
+3. 画面コンポーネントを作り、`src/quests/views.ts` に登録し、`src/lib/quests.ts` の `flow` を設定する。画面では `hit(パターン番号)` で引っかかりを数え、`finish(true | false)` で結果画面へ進む。
+
+クリア状況とベスト記録は、このブラウザの `localStorage`（キー `dpq:progress:v1`）にだけ保存します。
 
 ## 参考
 

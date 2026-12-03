@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { messages } from "@/i18n";
+import { PATTERNS } from "@/lib/patterns";
+import type { QuestResult } from "@/lib/result";
+
+/** 共通の結果画面。どのクエストでも同じ QuestResult を渡す */
+export function ResultView({ result, onRetry }: { result: QuestResult; onRetry: () => void }) {
+  const m = messages.result;
+  const quest = messages.quests[result.questId];
+  return (
+    <section aria-labelledby="result-heading" className="space-y-6">
+      <div>
+        <p className="text-sm text-stone-700">{quest.title}</p>
+        <h1
+          id="result-heading"
+          tabIndex={-1}
+          data-autofocus
+          className={`text-3xl font-bold ${result.cleared ? "text-emerald-800" : "text-stone-800"}`}
+        >
+          {result.cleared ? m.clearedTitle : m.failedTitle}
+        </h1>
+        <p className="mt-1">{result.cleared ? m.clearedLead : m.failedLead}</p>
+      </div>
+
+      <dl className="grid grid-cols-2 gap-3">
+        <div className="rounded-lg border border-stone-300 bg-white p-4">
+          <dt className="text-sm text-stone-700">{m.time}</dt>
+          <dd className="text-2xl font-bold">{messages.duration(result.durationMs)}</dd>
+        </div>
+        <div className="rounded-lg border border-stone-300 bg-white p-4">
+          <dt className="text-sm text-stone-700">{m.trapCount}</dt>
+          <dd className="text-2xl font-bold">{m.trapUnit(result.trapCount)}</dd>
+        </div>
+      </dl>
+
+      <section aria-labelledby="patterns-heading">
+        <h2 id="patterns-heading" className="mb-3 text-xl font-bold">
+          {m.patternsHeading}
+        </h2>
+        <ul className="space-y-3">
+          {result.patterns.map((p) => {
+            const name = PATTERNS[p.id].name;
+            return (
+              <li key={p.id} className="rounded-lg border border-stone-300 bg-white p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-bold">
+                    {name.ja}
+                    <span className="ml-2 text-sm font-normal text-stone-700" lang="en">
+                      {name.en}
+                    </span>
+                  </h3>
+                  <span
+                    className={`rounded px-2 py-0.5 text-xs font-bold ${
+                      p.fell ? "bg-red-100 text-red-900" : "bg-emerald-100 text-emerald-900"
+                    }`}
+                  >
+                    {p.fell ? m.fell(p.count) : m.passed}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm">{messages.patterns[p.id].tip}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <p className="rounded-lg bg-stone-100 p-4 text-sm">{m.hotline}</p>
+
+      <div className="flex flex-wrap gap-3">
+        {/* 本配線は別 Issue。いまは枠だけ */}
+        <button
+          type="button"
+          disabled
+          className="rounded-md border border-stone-400 px-4 py-2 text-sm font-bold text-stone-600"
+        >
+          {m.share}
+        </button>
+        <button type="button" onClick={onRetry} className="rounded-md bg-stone-900 px-4 py-2 text-sm font-bold text-white hover:bg-stone-700">
+          {m.retry}
+        </button>
+        <Link href="/" className="rounded-md border border-stone-900 px-4 py-2 text-sm font-bold hover:bg-stone-100">
+          {m.home}
+        </Link>
+      </div>
+    </section>
+  );
+}

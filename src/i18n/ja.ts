@@ -65,7 +65,7 @@ export const ja = {
     fell: (n: number) => `引っかかった（${n}回）`,
     passed: "見抜いた",
     seen: "出会った（判定なし）",
-    leftoversHeading: "会計の中身で問題だったもの",
+    leftoversHeading: "問題だったところ",
     hotline:
       "本物のトラブルは、お住まいの消費生活センターか、消費者ホットライン188（局番なし）へ相談してください。",
     share: "X で共有（準備中）",

@@ -42,7 +42,7 @@ const result = () =>
   );
 
 const leftovers = () =>
-  within(screen.getByRole("heading", { name: "会計の中身で問題だったもの" }).closest("section")!).getAllByRole("listitem");
+  within(screen.getByRole("heading", { name: "問題だったところ" }).closest("section")!).getAllByRole("listitem");
 
 beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);

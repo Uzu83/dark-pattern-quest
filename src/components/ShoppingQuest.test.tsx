@@ -69,7 +69,7 @@ describe("リストのものだけ買い物をしろ", () => {
 
     expect(screen.getByRole("heading", { name: "クリア！" })).toBeTruthy();
     expect(screen.getByText("0回")).toBeTruthy();
-    expect(screen.queryByText("会計の中身で問題だったもの")).toBeNull();
+    expect(screen.queryByText("問題だったところ")).toBeNull();
     expect(result()["外したチェックが戻る"]).toBe("見抜いた");
     expect(JSON.parse(window.localStorage.getItem(STORAGE_KEY)!).shopping).toMatchObject({ bestTraps: 0 });
   });
@@ -83,7 +83,7 @@ describe("リストのものだけ買い物をしろ", () => {
     await user.click(btn("注文を確定する"));
 
     expect(screen.getByRole("heading", { name: "未クリア" })).toBeTruthy();
-    const leftovers = within(screen.getByRole("heading", { name: "会計の中身で問題だったもの" }).closest("section")!);
+    const leftovers = within(screen.getByRole("heading", { name: "問題だったところ" }).closest("section")!);
     expect(leftovers.getAllByRole("listitem")).toHaveLength(4);
     expect(leftovers.getByText(/ギフト用ラッピング/)).toBeTruthy();
     expect(leftovers.getByText(/お急ぎ便/)).toBeTruthy();
@@ -124,7 +124,7 @@ describe("リストのものだけ買い物をしろ", () => {
     await user.click(btn("外す：ポッケ安心保証（1年）"));
     await user.click(btn("注文を確定する"));
     expect(screen.getByRole("heading", { name: "未クリア" })).toBeTruthy();
-    const leftovers = within(screen.getByRole("heading", { name: "会計の中身で問題だったもの" }).closest("section")!);
+    const leftovers = within(screen.getByRole("heading", { name: "問題だったところ" }).closest("section")!);
     expect(leftovers.getByText(/LEDデスクライト（リストにない商品）/)).toBeTruthy();
     expect(leftovers.getByText(/おたのしみセット/)).toBeTruthy();
     const r = result();

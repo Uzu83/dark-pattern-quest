@@ -68,7 +68,10 @@ export const ja = {
     leftoversHeading: "問題だったところ",
     hotline:
       "本物のトラブルは、お住まいの消費生活センターか、消費者ホットライン188（局番なし）へ相談してください。",
-    share: "X で共有（準備中）",
+    share: "X で共有",
+    shareNote: "（X の投稿画面が新しいタブで開きます）",
+    shareText: (title: string, cleared: boolean, time: string, traps: number) =>
+      `「${title}」${cleared ? "クリア！" : "未クリア…"} 所要時間 ${time}、引っかかり ${traps}回 #ダークパターンクエスト`,
     retry: "もう一度挑戦する",
     home: "ホームへ",
   },

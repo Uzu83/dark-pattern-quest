@@ -3,6 +3,7 @@ import { cancelFlow } from "@/quests/cancel/flow";
 import { cookieFlow } from "@/quests/cookie/flow";
 import { newsletterFlow } from "@/quests/newsletter/flow";
 import { shoppingFlow } from "@/quests/shopping/flow";
+import { trialFlow } from "@/quests/trial/flow";
 
 export type QuestId = "cancel" | "shopping" | "newsletter" | "cookie" | "trial";
 
@@ -35,7 +36,7 @@ export const QUESTS: readonly QuestDef[] = [
   { id: "shopping", required: true, flow: shoppingFlow },
   { id: "newsletter", required: true, flow: newsletterFlow },
   { id: "cookie", required: false, flow: cookieFlow },
-  { id: "trial", required: false },
+  { id: "trial", required: false, flow: trialFlow },
 ];
 
 export function getQuest(id: string): QuestDef | undefined {

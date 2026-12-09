@@ -1,5 +1,6 @@
 import type { PatternId } from "./patterns";
 import { cancelFlow } from "@/quests/cancel/flow";
+import { newsletterFlow } from "@/quests/newsletter/flow";
 import { shoppingFlow } from "@/quests/shopping/flow";
 
 export type QuestId = "cancel" | "shopping" | "newsletter" | "cookie" | "trial";
@@ -31,7 +32,7 @@ export type QuestDef = {
 export const QUESTS: readonly QuestDef[] = [
   { id: "cancel", required: true, flow: cancelFlow },
   { id: "shopping", required: true, flow: shoppingFlow },
-  { id: "newsletter", required: true },
+  { id: "newsletter", required: true, flow: newsletterFlow },
   { id: "cookie", required: false },
   { id: "trial", required: false },
 ];

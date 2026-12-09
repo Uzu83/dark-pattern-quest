@@ -1,6 +1,7 @@
 import type { PatternId } from "@/lib/patterns";
 import type { QuestId } from "@/lib/quests";
 import { cancelJa } from "@/quests/cancel/messages.ja";
+import { newsletterJa } from "@/quests/newsletter/messages.ja";
 import { shoppingJa } from "@/quests/shopping/messages.ja";
 
 const duration = (ms: number) => {
@@ -87,6 +88,7 @@ export const ja = {
     18: { tip: "手順・日時・待ち時間を記録する。表示どおりにできないときは消費生活センター（188）へ。" },
     19: { tip: "入会より手順が明らかに長いなら設計を疑う。アンケートは必須でないことが多い。" },
     20: { tip: "「あとで」は解決にならない。同じ依頼が繰り返されても、断り続ければ先に進める。" },
+    24: { tip: "今の手続きに必須の項目だけ出す。任意の項目と公開設定は、初期値を疑う。" },
     29: { tip: "確定の直前に、すべてのチェックと細かいリンクを見直す。外したはずの項目が戻っていたら、もう一度外す。" },
     32: { tip: "「割引後」ではなく、今払う総額だけを見る。通常価格の根拠がなければ、割引率は参考にしない。" },
     33: { tip: "「注文を確定する」の前に、総額と内訳を読む。リストの品の合計と合っているか確かめる。" },
@@ -96,12 +98,7 @@ export const ja = {
   quests: {
     cancel: cancelJa,
     shopping: shoppingJa,
-    newsletter: {
-      title: "メルマガに登録せずに会員登録しろ",
-      service: "アオバ手帳",
-      summary: "会員登録はするが、メルマガには登録しない。",
-      goal: "会員登録を完了してください。ただし、メルマガには登録しないでください。",
-    },
+    newsletter: newsletterJa,
     cookie: {
       title: "Cookie 同意で全部拒否せよ",
       service: "カエデ新聞",

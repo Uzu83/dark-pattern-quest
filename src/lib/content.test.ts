@@ -3,6 +3,7 @@ import { messages } from "@/i18n";
 import { PATTERN_IDS, PATTERNS } from "./patterns";
 import { QUESTS, isReady } from "./quests";
 import { cancelFlow } from "@/quests/cancel/flow";
+import { newsletterFlow } from "@/quests/newsletter/flow";
 import { shoppingFlow } from "@/quests/shopping/flow";
 
 describe("content", () => {
@@ -23,8 +24,14 @@ describe("content", () => {
     }
   });
 
-  it("実装済みは「退会せよ」と「リストのものだけ買い物をしろ」で、ほかは準備中", () => {
-    expect(QUESTS.filter(isReady).map((q) => q.id)).toEqual(["cancel", "shopping"]);
+  it("実装済みは必須の 3 つで、追加の 2 つは準備中", () => {
+    expect(QUESTS.filter(isReady).map((q) => q.id)).toEqual(["cancel", "shopping", "newsletter"]);
+  });
+
+  it("メルマガクエストは目安のパターンに出会える（29 は外した同意が戻ったときに加わる）", () => {
+    const used = new Set(Object.values(newsletterFlow.screens).flat());
+    for (const id of [5, 7, 8, 9, 20, 24]) expect(used.has(id as never)).toBe(true);
+    expect(Object.keys(newsletterFlow.screens).length).toBeLessThanOrEqual(8);
   });
 
   it("画面表のパターンはすべて一覧にあり、explicit は画面表の中にある", () => {

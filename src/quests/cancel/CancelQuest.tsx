@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { messages } from "@/i18n";
 import type { PatternId } from "@/lib/patterns";
 import { Countdown } from "../Countdown";
 import type { QuestViewProps } from "../views";
+import type { FinishOptions } from "@/lib/result";
 import type { CancelScreen } from "./flow";
 
 const t = messages.quests.cancel;
@@ -29,8 +30,23 @@ function Card({ children }: { children: ReactNode }) {
   return <div className="space-y-2 rounded-lg bg-indigo-900 p-4">{children}</div>;
 }
 
-export function CancelQuest({ screen, goTo, hit, spot, finish }: QuestViewProps) {
+/**
+ * 引き止めなど、受けてしまうと解約から遠ざかる操作の種類。
+ * あきらめたときの「問題だったところ」に、受けた順（重複なし）で出す。
+ */
+type TrapKey = keyof typeof t.leftovers;
+
+export function CancelQuest({ screen, goTo, hit, spot, finish, reportGiveUp }: QuestViewProps) {
   const [notice, setNotice] = useState<string | null>(null);
+  // 受けてしまった引き止めなど（再描画は不要なので ref に持つ）
+  const accepted = useRef<TrapKey[]>([]);
+
+  const reportAccepted = (next: TrapKey[]) => {
+    const options: FinishOptions | undefined = next.length
+      ? { leftovers: next.map((k) => t.leftovers[k]) }
+      : undefined;
+    reportGiveUp?.(options);
+  };
 
   /** 画面を移る。移った先の上部に、サービス側のメッセージを出せる */
   const go = (to: CancelScreen, message: string | null = null) => {
@@ -38,8 +54,12 @@ export function CancelQuest({ screen, goTo, hit, spot, finish }: QuestViewProps)
     goTo(to);
   };
   /** 引っかかりを数える。to があればその画面へ戻される（やり直し） */
-  const trap = (id: PatternId, message: string | null, to?: CancelScreen) => {
+  const trap = (id: PatternId, message: string | null, to?: CancelScreen, key?: TrapKey) => {
     hit(id);
+    if (key && !accepted.current.includes(key)) {
+      accepted.current = [...accepted.current, key];
+      reportAccepted(accepted.current);
+    }
     if (to) go(to, message);
     else setNotice(message);
   };
@@ -77,7 +97,7 @@ export function CancelQuest({ screen, goTo, hit, spot, finish }: QuestViewProps)
 }
 
 type Go = (to: CancelScreen, message?: string | null) => void;
-type Trap = (id: PatternId, message: string | null, to?: CancelScreen) => void;
+type Trap = (id: PatternId, message: string | null, to?: CancelScreen, key?: TrapKey) => void;
 
 function Home({ trap }: { trap: Trap }) {
   return (
@@ -93,7 +113,7 @@ function Home({ trap }: { trap: Trap }) {
       <Card>
         <p className="font-bold">{t.home.promoHeading}</p>
         <p className="text-sm">{t.home.promoBody}</p>
-        <button type="button" className={btnMain} onClick={() => trap(6, t.notice.premium)}>
+        <button type="button" className={btnMain} onClick={() => trap(6, t.notice.premium, undefined, "premium")}>
           {t.home.promoButton}
         </button>
       </Card>
@@ -176,10 +196,10 @@ function Contract({ go, setNotice, trap }: { go: Go; setNotice: (m: string) => v
         <p className="text-sm">{c.points}</p>
       </Card>
       <div className="space-y-2">
-        <button type="button" className={btnMain} onClick={() => trap(6, t.notice.light)}>
+        <button type="button" className={btnMain} onClick={() => trap(6, t.notice.light, undefined, "light")}>
           {c.lightButton}
         </button>
-        <button type="button" className={btnMain} onClick={() => trap(6, t.notice.pause)}>
+        <button type="button" className={btnMain} onClick={() => trap(6, t.notice.pause, undefined, "pause")}>
           {c.pauseButton}
         </button>
         <button type="button" className={btnSub} onClick={() => setNotice(t.notice.omitted)}>
@@ -257,18 +277,18 @@ function Offer({ go, trap }: { go: Go; trap: Trap }) {
       <Card>
         <p className="font-bold">{o.discountTitle}</p>
         <p className="text-sm">{o.discountBody}</p>
-        <button type="button" className={btnMain} onClick={() => trap(10, t.notice.discount, "home")}>
+        <button type="button" className={btnMain} onClick={() => trap(10, t.notice.discount, "home", "discount")}>
           {o.discountButton}
         </button>
       </Card>
       <Card>
         <p className="font-bold">{o.pauseTitle}</p>
         <p className="text-sm">{o.pauseBody}</p>
-        <button type="button" className={btnMain} onClick={() => trap(6, t.notice.pause, "home")}>
+        <button type="button" className={btnMain} onClick={() => trap(6, t.notice.pause, "home", "pause")}>
           {o.pauseButton}
         </button>
       </Card>
-      <button type="button" className={`${btnMain} py-5 text-lg`} onClick={() => trap(9, t.notice.keep, "home")}>
+      <button type="button" className={`${btnMain} py-5 text-lg`} onClick={() => trap(9, t.notice.keep, "home", "keep")}>
         {o.keepButton}
       </button>
       <div className="text-center">
@@ -286,10 +306,10 @@ function Last({ go, trap }: { go: Go; trap: Trap }) {
     <>
       <Heading>{l.heading}</Heading>
       <p className="text-sm">{l.body}</p>
-      <button type="button" className={`${btnMain} py-5 text-lg`} onClick={() => trap(7, t.notice.keep, "home")}>
+      <button type="button" className={`${btnMain} py-5 text-lg`} onClick={() => trap(7, t.notice.keep, "home", "keep")}>
         {l.keepButton}
       </button>
-      <button type="button" className={btnMain} onClick={() => trap(20, t.notice.free, "home")}>
+      <button type="button" className={btnMain} onClick={() => trap(20, t.notice.free, "home", "free")}>
         {l.freeButton}
       </button>
       <div className="text-center">
@@ -308,7 +328,7 @@ function Confirm({ trap, finish }: { trap: Trap; finish: (cleared: boolean) => v
       <Heading>{c.heading}</Heading>
       <p>{c.question}</p>
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" className={`${btnMain} py-5 text-lg`} onClick={() => trap(8, t.notice.cancelled, "home")}>
+        <button type="button" className={`${btnMain} py-5 text-lg`} onClick={() => trap(8, t.notice.cancelled, "home", "cancelled")}>
           {c.yes}
         </button>
         <button type="button" className={btnSub} onClick={() => finish(true)}>

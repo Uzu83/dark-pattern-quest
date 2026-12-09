@@ -1,7 +1,9 @@
 import type { ComponentType } from "react";
 import type { PatternId } from "@/lib/patterns";
 import type { QuestId } from "@/lib/quests";
+import type { FinishOptions } from "@/lib/result";
 import { CancelQuest } from "./cancel/CancelQuest";
+import { ShoppingQuest } from "./shopping/ShoppingQuest";
 
 /** クエストの画面コンポーネントが受け取るもの（QuestPlayer が渡す） */
 export type QuestViewProps = {
@@ -10,11 +12,14 @@ export type QuestViewProps = {
   goTo: (screen: string) => void;
   /** 引っかかりを 1 回数える */
   hit: (patternId: PatternId) => void;
-  /** クエストを終える。cleared=true でクリア */
-  finish: (cleared: boolean) => void;
+  /** 見抜いた行動をとったことを記録する（QuestFlow.explicit のパターン用） */
+  spot: (patternId: PatternId) => void;
+  /** クエストを終える。cleared=true でクリア。終了の操作での引っかかりや、余分だった中身は options で渡す */
+  finish: (cleared: boolean, options?: FinishOptions) => void;
 };
 
 /** 実装済みクエストの画面。新しいクエストは flow.ts と views を足して、ここへ登録する */
 export const QUEST_VIEWS: Partial<Record<QuestId, ComponentType<QuestViewProps>>> = {
   cancel: CancelQuest,
+  shopping: ShoppingQuest,
 };

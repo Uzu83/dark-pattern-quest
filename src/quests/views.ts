@@ -6,6 +6,7 @@ import { CancelQuest } from "./cancel/CancelQuest";
 import { CookieQuest } from "./cookie/CookieQuest";
 import { NewsletterQuest } from "./newsletter/NewsletterQuest";
 import { ShoppingQuest } from "./shopping/ShoppingQuest";
+import { TrialQuest } from "./trial/TrialQuest";
 
 /** クエストの画面コンポーネントが受け取るもの（QuestPlayer が渡す） */
 export type QuestViewProps = {
@@ -26,4 +27,5 @@ export const QUEST_VIEWS: Partial<Record<QuestId, ComponentType<QuestViewProps>>
   shopping: ShoppingQuest,
   newsletter: NewsletterQuest,
   cookie: CookieQuest,
+  trial: TrialQuest,
 };

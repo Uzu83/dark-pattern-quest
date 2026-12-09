@@ -6,6 +6,7 @@ import { cancelFlow } from "@/quests/cancel/flow";
 import { cookieFlow } from "@/quests/cookie/flow";
 import { newsletterFlow } from "@/quests/newsletter/flow";
 import { shoppingFlow } from "@/quests/shopping/flow";
+import { trialFlow } from "@/quests/trial/flow";
 
 describe("content", () => {
   it("すべてのパターンに日英の名前と見抜き方がある", () => {
@@ -25,8 +26,8 @@ describe("content", () => {
     }
   });
 
-  it("実装済みは必須の 3 つと「Cookie 同意」で、「無料トライアル」は準備中", () => {
-    expect(QUESTS.filter(isReady).map((q) => q.id)).toEqual(["cancel", "shopping", "newsletter", "cookie"]);
+  it("必須の 3 つと追加の 2 つが、すべて実装済み", () => {
+    expect(QUESTS.filter(isReady).map((q) => q.id)).toEqual(["cancel", "shopping", "newsletter", "cookie", "trial"]);
   });
 
   it("メルマガクエストは目安のパターンに出会える（29 は外した同意が戻ったときに加わる）", () => {
@@ -39,6 +40,12 @@ describe("content", () => {
     const used = new Set(Object.values(cookieFlow.screens).flat());
     for (const id of [5, 8, 9, 19, 21, 28]) expect(used.has(id as never)).toBe(true);
     expect(Object.keys(cookieFlow.screens).length).toBeLessThanOrEqual(8);
+  });
+
+  it("トライアルクエストは目安のパターンに出会え、「退会せよ」より画面が短い", () => {
+    const used = new Set(Object.values(trialFlow.screens).flat());
+    for (const id of [3, 7, 11, 17, 39]) expect(used.has(id as never)).toBe(true);
+    expect(Object.keys(trialFlow.screens).length).toBeLessThan(Object.keys(cancelFlow.screens).length);
   });
 
   it("画面表のパターンはすべて一覧にあり、explicit は画面表の中にある", () => {

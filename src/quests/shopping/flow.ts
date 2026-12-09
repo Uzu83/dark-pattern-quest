@@ -10,6 +10,8 @@ export const shoppingFlow = {
     checkout: [5, 2, 34],
     confirm: [33],
   },
+  // 見抜いたかどうかを判定する操作がないパターン。引っかかることもないので「出会っただけ」にする
+  explicit: [10, 13, 33],
 } as const satisfies QuestFlow;
 
 export type ShoppingScreen = keyof typeof shoppingFlow.screens;

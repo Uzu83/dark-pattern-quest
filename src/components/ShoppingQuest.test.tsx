@@ -93,7 +93,9 @@ describe("リストのものだけ買い物をしろ", () => {
     expect(r["隠れコスト・ドリッププライシング"]).toMatch(/^引っかかった/);
     expect(r["事前選択"]).toMatch(/^引っかかった/);
     expect(r["保険・保証・付帯サービスの紛れ込み"]).toMatch(/^引っかかった/);
-    expect(r["最終確認画面での条件隠し"]).toBe("見抜いた");
+    expect(r["最終確認画面での条件隠し"]).toBe("出会った（判定なし）");
+    expect(r["偽の高需要"]).toBe("出会った（判定なし）");
+    expect(r["偽の緊急性・偽タイマー"]).toBe("出会った（判定なし）");
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 

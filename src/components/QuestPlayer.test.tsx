@@ -51,21 +51,49 @@ describe("退会せよ", () => {
     await user.click(btn(/^ご契約・ポイント/));
     await user.click(btn("解約のお手続きへ"));
     await user.click(screen.getByLabelText("料金が高い"));
-    await user.click(btn("回答して次へ")); // 19
+    await user.click(btn("回答して次へ")); // 任意のアンケートに答えても引っかかりではない
+    expect(screen.getByText("引っかかり 1回")).toBeTruthy();
     await user.click(btn("割引を受ける")); // 10 → ホームへ戻される
-    expect(screen.getByText("引っかかり 3回")).toBeTruthy();
+    expect(screen.getByText("引っかかり 2回")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "今夜のおすすめ" })).toBeTruthy();
 
     await walkToConfirm(user);
     await user.click(btn("はい")); // 8 → ホームへ戻される
-    expect(screen.getByText("引っかかり 4回")).toBeTruthy();
+    expect(screen.getByText("引っかかり 3回")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "今夜のおすすめ" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "クリア！" })).toBeNull();
 
     await user.click(btn("あきらめて結果を見る"));
     expect(screen.getByRole("heading", { name: "未クリア" })).toBeTruthy();
-    expect(screen.getAllByText("引っかかった（1回）")).toHaveLength(4); // 6, 19, 10, 8
+    expect(screen.getAllByText("引っかかった（1回）")).toHaveLength(3); // 6, 10, 8
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("任意のアンケートは、答えて進んでも引っかかりでも見抜いたでもなく、省略リンクを使うと見抜いたになる", async () => {
+    const status = async (skip: boolean) => {
+      const user = await start();
+      await user.click(btn("設定"));
+      await user.click(btn(/^ご契約・ポイント/));
+      await user.click(btn("解約のお手続きへ"));
+      if (skip) {
+        await user.click(btn("アンケートを省略して進む"));
+      } else {
+        await user.click(screen.getByLabelText("あまり使っていない"));
+        await user.click(btn("回答して次へ"));
+      }
+      await user.click(btn("いいえ、お得な特典は要りません"));
+      await user.click(btn("それでも解約を進める"));
+      await user.click(btn("いいえ"));
+      expect(screen.getByRole("heading", { name: "クリア！" })).toBeTruthy();
+      expect(screen.getByText("0回")).toBeTruthy();
+      const card = screen.getByText("妨害・手続きの迷宮").closest("li")!;
+      const label = within(card).getByText(/^(見抜いた|出会った（判定なし）|引っかかった.*)$/).textContent;
+      cleanup();
+      window.localStorage.clear();
+      return label;
+    };
+    expect(await status(false)).toBe("出会った（判定なし）");
+    expect(await status(true)).toBe("見抜いた");
   });
 
   it("電話窓口の案内は、待たされるだけで解約できない", async () => {

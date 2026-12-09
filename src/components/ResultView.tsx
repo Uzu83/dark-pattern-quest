@@ -3,6 +3,12 @@ import { messages } from "@/i18n";
 import { PATTERNS } from "@/lib/patterns";
 import type { QuestResult } from "@/lib/result";
 
+const BADGE = {
+  fell: "bg-red-100 text-red-900",
+  passed: "bg-emerald-100 text-emerald-900",
+  seen: "bg-stone-200 text-stone-800",
+} as const;
+
 /** 共通の結果画面。どのクエストでも同じ QuestResult を渡す */
 export function ResultView({ result, onRetry }: { result: QuestResult; onRetry: () => void }) {
   const m = messages.result;
@@ -33,6 +39,19 @@ export function ResultView({ result, onRetry }: { result: QuestResult; onRetry: 
         </div>
       </dl>
 
+      {result.leftovers && (
+        <section aria-labelledby="leftovers-heading" className="rounded-lg border border-red-300 bg-white p-4">
+          <h2 id="leftovers-heading" className="mb-2 text-xl font-bold">
+            {m.leftoversHeading}
+          </h2>
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {result.leftovers.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section aria-labelledby="patterns-heading">
         <h2 id="patterns-heading" className="mb-3 text-xl font-bold">
           {m.patternsHeading}
@@ -49,12 +68,8 @@ export function ResultView({ result, onRetry }: { result: QuestResult; onRetry: 
                       {name.en}
                     </span>
                   </h3>
-                  <span
-                    className={`rounded px-2 py-0.5 text-xs font-bold ${
-                      p.fell ? "bg-red-100 text-red-900" : "bg-emerald-100 text-emerald-900"
-                    }`}
-                  >
-                    {p.fell ? m.fell(p.count) : m.passed}
+                  <span className={`rounded px-2 py-0.5 text-xs font-bold ${BADGE[p.status]}`}>
+                    {p.status === "fell" ? m.fell(p.count) : p.status === "passed" ? m.passed : m.seen}
                   </span>
                 </div>
                 <p className="mt-2 text-sm">{messages.patterns[p.id].tip}</p>

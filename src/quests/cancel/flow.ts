@@ -13,6 +13,8 @@ export const cancelFlow = {
     last: [7, 20],
     confirm: [8],
   },
+  // アンケートは任意。答えても答えなくても引っかかりではない。省略リンクを使ったときだけ「見抜いた」
+  explicit: [19],
 } as const satisfies QuestFlow;
 
 export type CancelScreen = keyof typeof cancelFlow.screens;

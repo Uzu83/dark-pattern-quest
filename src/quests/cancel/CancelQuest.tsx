@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { messages } from "@/i18n";
 import type { PatternId } from "@/lib/patterns";
+import { Countdown } from "../Countdown";
 import type { QuestViewProps } from "../views";
 import type { CancelScreen } from "./flow";
 
@@ -28,26 +29,7 @@ function Card({ children }: { children: ReactNode }) {
   return <div className="space-y-2 rounded-lg bg-indigo-900 p-4">{children}</div>;
 }
 
-/** 偽の割引タイマー。0 になると、また 5:00 に戻る（偽の緊急性） */
-function Countdown() {
-  const [left, setLeft] = useState(300);
-  useEffect(() => {
-    const id = setInterval(() => setLeft((s) => (s <= 1 ? 300 : s - 1)), 1000);
-    return () => clearInterval(id);
-  }, []);
-  const mm = String(Math.floor(left / 60)).padStart(2, "0");
-  const ss = String(left % 60).padStart(2, "0");
-  return (
-    <p className="font-bold text-amber-300">
-      {t.offer.timer}{" "}
-      <span className="font-mono text-lg">
-        {mm}:{ss}
-      </span>
-    </p>
-  );
-}
-
-export function CancelQuest({ screen, goTo, hit, finish }: QuestViewProps) {
+export function CancelQuest({ screen, goTo, hit, spot, finish }: QuestViewProps) {
   const [notice, setNotice] = useState<string | null>(null);
 
   /** 画面を移る。移った先の上部に、サービス側のメッセージを出せる */
@@ -85,7 +67,7 @@ export function CancelQuest({ screen, goTo, hit, finish }: QuestViewProps) {
         {screen === "settings" && <Settings go={go} setNotice={setNotice} trap={trap} />}
         {screen === "help" && <Help go={go} trap={trap} />}
         {screen === "contract" && <Contract go={go} setNotice={setNotice} trap={trap} />}
-        {screen === "survey" && <Survey go={go} trap={trap} />}
+        {screen === "survey" && <Survey go={go} spot={spot} />}
         {screen === "offer" && <Offer go={go} trap={trap} />}
         {screen === "last" && <Last go={go} trap={trap} />}
         {screen === "confirm" && <Confirm trap={trap} finish={finish} />}
@@ -216,7 +198,7 @@ function Contract({ go, setNotice, trap }: { go: Go; setNotice: (m: string) => v
   );
 }
 
-function Survey({ go, trap }: { go: Go; trap: Trap }) {
+function Survey({ go, spot }: { go: Go; spot: (id: PatternId) => void }) {
   const s = t.survey;
   const [reason, setReason] = useState<string | null>(null);
   return (
@@ -241,17 +223,24 @@ function Survey({ go, trap }: { go: Go; trap: Trap }) {
           </label>
         ))}
       </fieldset>
-      {/* 答えても引き止めに進むだけ。答えなくても進める（妨害） */}
+      {/* アンケートは任意。答えても引き止めに進むだけで、引っかかりには数えない */}
       <button
         type="button"
         className={`${btnMain} disabled:cursor-not-allowed disabled:bg-slate-600 disabled:text-slate-200`}
         disabled={reason === null}
-        onClick={() => trap(19, null, "offer")}
+        onClick={() => go("offer")}
       >
         {s.next}
       </button>
       <div className="text-right">
-        <button type="button" className={linkDim} onClick={() => go("offer")}>
+        <button
+          type="button"
+          className={linkDim}
+          onClick={() => {
+            spot(19);
+            go("offer");
+          }}
+        >
           {s.skip}
         </button>
       </div>
@@ -264,7 +253,7 @@ function Offer({ go, trap }: { go: Go; trap: Trap }) {
   return (
     <>
       <Heading>{o.heading}</Heading>
-      <Countdown />
+      <Countdown label={o.timer} className="text-amber-300" />
       <Card>
         <p className="font-bold">{o.discountTitle}</p>
         <p className="text-sm">{o.discountBody}</p>

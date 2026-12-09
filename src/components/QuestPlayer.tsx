@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { messages } from "@/i18n";
 import { saveResult } from "@/lib/progress";
 import { getQuest, isReady, type QuestId } from "@/lib/quests";
-import { buildResult, type QuestResult } from "@/lib/result";
-import { addHit, goTo, startRun, type Run } from "@/lib/run";
+import { buildResult, type FinishOptions, type QuestResult } from "@/lib/result";
+import { addHit, goTo, spot, startRun, type Run } from "@/lib/run";
 import { QUEST_VIEWS } from "@/quests/views";
 import { ElapsedTimer } from "./ElapsedTimer";
 import { ResultView } from "./ResultView";
@@ -36,9 +36,9 @@ export function QuestPlayer({ questId }: { questId: QuestId }) {
   const q = messages.quests[questId];
   const m = messages.quest;
 
-  const finish = (cleared: boolean) => {
+  const finish = (cleared: boolean, options?: FinishOptions) => {
     if (!run) return;
-    const r = buildResult(quest.flow, run, cleared, Date.now());
+    const r = buildResult(quest.flow, run, cleared, Date.now(), options);
     saveResult(r);
     setResult(r);
     setRun(null);
@@ -78,6 +78,7 @@ export function QuestPlayer({ questId }: { questId: QuestId }) {
               screen={run.screen}
               goTo={(s) => setRun((r) => r && goTo(r, s))}
               hit={(id) => setRun((r) => r && addHit(r, id, Date.now()))}
+              spot={(id) => setRun((r) => r && spot(r, id))}
               finish={finish}
             />
           </section>

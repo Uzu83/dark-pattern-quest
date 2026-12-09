@@ -1,5 +1,6 @@
 import type { PatternId } from "./patterns";
 import { cancelFlow } from "@/quests/cancel/flow";
+import { shoppingFlow } from "@/quests/shopping/flow";
 
 export type QuestId = "cancel" | "shopping" | "newsletter" | "cookie" | "trial";
 
@@ -10,6 +11,12 @@ export type QuestId = "cancel" | "shopping" | "newsletter" | "cookie" | "trial";
 export type QuestFlow = {
   start: string;
   screens: Record<string, readonly PatternId[]>;
+  /**
+   * 「引っかからなかった」だけでは見抜いたと言えないパターン（任意の操作など）。
+   * 見抜いた行動（spot）があれば「見抜いた」、引っかかれば「引っかかった」、
+   * どちらでもなければ「出会っただけ」にする。
+   */
+  explicit?: readonly PatternId[];
 };
 
 export type QuestDef = {
@@ -23,7 +30,7 @@ export type QuestDef = {
 /** ホームの表示順。新しいクエストは flow を足すだけで「準備中」から外れる */
 export const QUESTS: readonly QuestDef[] = [
   { id: "cancel", required: true, flow: cancelFlow },
-  { id: "shopping", required: true },
+  { id: "shopping", required: true, flow: shoppingFlow },
   { id: "newsletter", required: true },
   { id: "cookie", required: false },
   { id: "trial", required: false },

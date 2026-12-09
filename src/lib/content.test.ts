@@ -3,6 +3,7 @@ import { messages } from "@/i18n";
 import { PATTERN_IDS, PATTERNS } from "./patterns";
 import { QUESTS, isReady } from "./quests";
 import { cancelFlow } from "@/quests/cancel/flow";
+import { shoppingFlow } from "@/quests/shopping/flow";
 
 describe("content", () => {
   it("すべてのパターンに日英の名前と見抜き方がある", () => {
@@ -22,8 +23,22 @@ describe("content", () => {
     }
   });
 
-  it("実装済みは「退会せよ」だけで、ほかは準備中", () => {
-    expect(QUESTS.filter(isReady).map((q) => q.id)).toEqual(["cancel"]);
+  it("実装済みは「退会せよ」と「リストのものだけ買い物をしろ」で、ほかは準備中", () => {
+    expect(QUESTS.filter(isReady).map((q) => q.id)).toEqual(["cancel", "shopping"]);
+  });
+
+  it("画面表のパターンはすべて一覧にあり、explicit は画面表の中にある", () => {
+    for (const q of QUESTS.filter(isReady)) {
+      const used = new Set(Object.values(q.flow.screens).flat());
+      for (const id of used) expect(PATTERN_IDS).toContain(id);
+      for (const id of q.flow.explicit ?? []) expect(used.has(id)).toBe(true);
+    }
+  });
+
+  it("買い物クエストは目安のパターンに出会える（29 は外した保証が戻ったときに加わる）", () => {
+    const used = new Set(Object.values(shoppingFlow.screens).flat());
+    for (const id of [1, 2, 5, 6, 10, 12, 13, 14, 32, 33, 34]) expect(used.has(id as never)).toBe(true);
+    expect(Object.keys(shoppingFlow.screens).length).toBeLessThanOrEqual(8);
   });
 
   it("「退会せよ」は 8 画面以内で、目安のパターンをすべて使い、31 は使わない", () => {

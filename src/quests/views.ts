@@ -3,6 +3,7 @@ import type { PatternId } from "@/lib/patterns";
 import type { QuestId } from "@/lib/quests";
 import type { FinishOptions } from "@/lib/result";
 import { CancelQuest } from "./cancel/CancelQuest";
+import { CookieQuest } from "./cookie/CookieQuest";
 import { NewsletterQuest } from "./newsletter/NewsletterQuest";
 import { ShoppingQuest } from "./shopping/ShoppingQuest";
 
@@ -24,4 +25,5 @@ export const QUEST_VIEWS: Partial<Record<QuestId, ComponentType<QuestViewProps>>
   cancel: CancelQuest,
   shopping: ShoppingQuest,
   newsletter: NewsletterQuest,
+  cookie: CookieQuest,
 };

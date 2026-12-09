@@ -18,6 +18,8 @@ export function QuestPlayer({ questId }: { questId: QuestId }) {
   const [run, setRun] = useState<Run | null>(null);
   const [result, setResult] = useState<QuestResult | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  // クエストの画面が、「あきらめた」ときの結果に足す内容を登録する置き場（再描画は不要）
+  const giveUpOptions = useRef<FinishOptions | undefined>(undefined);
 
   // 画面が変わったら見出しへフォーカスを移す（キーボード・スクリーンリーダー向け）
   const stage = result ? "result" : run ? `play:${run.screen}` : "intro";
@@ -42,6 +44,7 @@ export function QuestPlayer({ questId }: { questId: QuestId }) {
     saveResult(r);
     setResult(r);
     setRun(null);
+    giveUpOptions.current = undefined;
   };
 
   return (
@@ -63,7 +66,7 @@ export function QuestPlayer({ questId }: { questId: QuestId }) {
             </span>
             <button
               type="button"
-              onClick={() => finish(false)}
+              onClick={() => finish(false, giveUpOptions.current)}
               className="rounded border border-stone-400 px-3 py-1 text-xs font-bold hover:bg-stone-700"
             >
               {m.giveUp}
@@ -80,6 +83,9 @@ export function QuestPlayer({ questId }: { questId: QuestId }) {
               hit={(id) => setRun((r) => r && addHit(r, id, Date.now()))}
               spot={(id) => setRun((r) => r && spot(r, id))}
               finish={finish}
+              reportGiveUp={(options) => {
+                giveUpOptions.current = options;
+              }}
             />
           </section>
         </div>
@@ -97,7 +103,10 @@ export function QuestPlayer({ questId }: { questId: QuestId }) {
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => setRun(startRun(questId, quest.flow.start, Date.now()))}
+              onClick={() => {
+                giveUpOptions.current = undefined;
+                setRun(startRun(questId, quest.flow.start, Date.now()));
+              }}
               className="rounded-md bg-stone-900 px-5 py-2 font-bold text-white hover:bg-stone-700"
             >
               {m.begin}

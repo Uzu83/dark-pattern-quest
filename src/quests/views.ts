@@ -19,6 +19,11 @@ export type QuestViewProps = {
   spot: (patternId: PatternId) => void;
   /** クエストを終える。cleared=true でクリア。終了の操作での引っかかりや、余分だった中身は options で渡す */
   finish: (cleared: boolean, options?: FinishOptions) => void;
+  /**
+   * 「あきらめて結果を見る」で結果に出す内容（例: 受けてしまった引き止め）を、画面側から登録する。
+   * 登録しなければ、あきらめた結果はこれまでどおり。
+   */
+  reportGiveUp?: (options: FinishOptions | undefined) => void;
 };
 
 /** 実装済みクエストの画面。新しいクエストは flow.ts と views を足して、ここへ登録する */

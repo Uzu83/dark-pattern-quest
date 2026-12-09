@@ -13,7 +13,7 @@
 - 見抜き方の短い解説
 - 所要時間と、引っかかった回数
 
-結果は X の投稿画面（intent URL のみ。アプリから直接投稿はしません）へ渡せます。進行状況はブラウザ内にだけ保存します。
+結果は「X で共有」から、X の投稿画面（`https://x.com/intent/tweet`）を新しいタブで開いて渡せます。投稿文は、クエスト名・結果・所要時間・引っかかった回数・アプリの URL だけで、アプリから投稿 API は呼びません。進行状況はブラウザ内にだけ保存します。
 
 ## クエスト
 
@@ -39,18 +39,18 @@
 
 - Next.js（App Router）と TypeScript。ホスティングは Vercel。
 - データベースもログインもない。状態はクライアント側（必要なら `localStorage`）。
-- [Vercel Analytics](https://vercel.com/docs/analytics) を入れる。
-- 日本語を主にする。英語は、文面を辞書に分けておければ対応する。
+- [Vercel Analytics](https://vercel.com/docs/analytics) を入れてある（ルートレイアウトの `<Analytics />`。本番ビルドでだけ動き、独自のイベントは送らない）。
+- 日本語のみ。文面は辞書（`src/i18n/`）に分けてあり、英語は同じ形の辞書を足せば対応できる（まだ未対応）。
 - 決済情報・個人情報の入力欄は設けない。フォームはダミーで、サーバーに送信しない。
 - 新規の有料サービスや API は使わない。
 
 ## 開発状況
 
-基盤・共通の結果画面と、必須の 3 クエスト（「退会せよ」「リストのものだけ買い物をしろ」「メルマガに登録せずに会員登録しろ」）、追加の「Cookie 同意で全部拒否せよ」「無料トライアルを自動更新なしで終えよ」まで、初期リリースの 5 クエストをすべて実装済みです。Issue を小さな PR に分けて進めます。マージと本番公開は実装担当の範囲外です。
+共通の結果画面、X への共有（intent URL）、5 つのクエスト（必須 3・追加 2）、タイトル・説明・OGP・ファビコン、GitHub Actions の CI（`.github/workflows/ci.yml`）まで実装済みです。マージと本番公開は実装担当の範囲外です。
 
 ## 開発手順
 
-パッケージマネージャは **pnpm** です（Node.js 20 以上）。
+パッケージマネージャは **pnpm** です（Node.js 20 以上。CI は Node.js 24 と、`package.json` の `packageManager` に書いた pnpm で動かしています）。
 
 ```bash
 pnpm install
@@ -62,10 +62,14 @@ pnpm build        # 本番ビルド
 pnpm start        # ビルドしたものを起動
 ```
 
+共有の投稿文と OGP に使うアプリの URL は、既定で本番の `https://dark-pattern-quest.vercel.app` です。別の URL にするときは、環境変数 `NEXT_PUBLIC_APP_URL` を設定します（秘密の値ではありません。コードの変更は不要です）。
+
+CI（pull request と main への push）は、`pnpm install --frozen-lockfile`、lint、typecheck、test、build を実行します。秘密情報の設定やデプロイの手順は含みません。
+
 ### 構成
 
-- `src/app/` ルート（ホーム `/`、クエスト `/quests/[slug]`）
-- `src/lib/` クエストの定義（`quests.ts`）、パターン一覧（`patterns.ts`）、進行（`run.ts`）、結果データ（`result.ts`）、クリア状況の保存（`progress.ts`）
+- `src/app/` ルート（ホーム `/`、クエスト `/quests/[slug]`）、アイコンと OGP 画像
+- `src/lib/` クエストの定義（`quests.ts`）、共有の URL（`share.ts`）とアプリの URL（`site.ts`）、パターン一覧（`patterns.ts`）、進行（`run.ts`）、結果データ（`result.ts`）、クリア状況の保存（`progress.ts`）
 - `src/components/` クエスト共通の枠（`QuestPlayer`）と結果画面（`ResultView`）
 - `src/quests/<id>/` クエストごとの画面（`flow.ts` に画面とパターンの対応、`messages.ja.ts` に文言）
 - `src/i18n/` 文言の辞書（いまは日本語のみ。英語は同じ形で足す）

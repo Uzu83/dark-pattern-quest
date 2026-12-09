@@ -2,6 +2,7 @@ import Link from "next/link";
 import { messages } from "@/i18n";
 import { PATTERNS } from "@/lib/patterns";
 import type { QuestResult } from "@/lib/result";
+import { shareUrl } from "@/lib/share";
 
 const BADGE = {
   fell: "bg-red-100 text-red-900",
@@ -82,14 +83,16 @@ export function ResultView({ result, onRetry }: { result: QuestResult; onRetry: 
       <p className="rounded-lg bg-stone-100 p-4 text-sm">{m.hotline}</p>
 
       <div className="flex flex-wrap gap-3">
-        {/* 本配線は別 Issue。いまは枠だけ */}
-        <button
-          type="button"
-          disabled
-          className="rounded-md border border-stone-400 px-4 py-2 text-sm font-bold text-stone-600"
+        {/* 投稿はしない。X の投稿画面（intent URL）を開くだけ */}
+        <a
+          href={shareUrl(result)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-md border border-stone-900 px-4 py-2 text-sm font-bold hover:bg-stone-100"
         >
           {m.share}
-        </button>
+          <span className="sr-only">{m.shareNote}</span>
+        </a>
         <button type="button" onClick={onRetry} className="rounded-md bg-stone-900 px-4 py-2 text-sm font-bold text-white hover:bg-stone-700">
           {m.retry}
         </button>

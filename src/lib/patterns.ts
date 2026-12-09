@@ -18,6 +18,7 @@ export const PATTERNS = {
   18: { name: { ja: "解約の汚泥・窓口がつながらない", en: "Cancellation Sludge" } },
   19: { name: { ja: "妨害・手続きの迷宮", en: "Obstruction" } },
   20: { name: { ja: "執拗な繰り返し", en: "Nagging" } },
+  24: { name: { ja: "過剰な個人情報の取得", en: "Privacy Zuckering" } },
   29: { name: { ja: "外したチェックが戻る", en: "Opt-out Reset" } },
   32: { name: { ja: "不当な参照価格", en: "False Reference Pricing" } },
   33: { name: { ja: "最終確認画面での条件隠し", en: "Hidden Terms at Final Confirmation" } },

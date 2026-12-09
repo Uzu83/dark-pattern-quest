@@ -8,7 +8,7 @@ export const newsletterFlow = {
     consent: [5, 8],
     shame: [7, 20],
     profile: [24],
-    review: [],
+    review: [5, 8, 24],
   },
 } as const satisfies QuestFlow;
 

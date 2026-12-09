@@ -77,6 +77,8 @@ describe("メルマガに登録せずに会員登録しろ", () => {
     expect(screen.getByRole("heading", { name: "クリア！" })).toBeTruthy();
     expect(screen.getByText("1回")).toBeTruthy();
     expect(result()["視覚的干渉"]).toMatch(/^引っかかった/);
+    // 確認画面に出た事前選択・二重否定・個人情報の同意も、結果に載る
+    for (const name of ["事前選択", "ひっかけ文・二重否定", "過剰な個人情報の取得"]) expect(result()[name]).toBeTruthy();
   });
 
   it("事前チェックのまま完了すると未クリア。何が残っていたかと、引っかかったパターンを示す", async () => {
